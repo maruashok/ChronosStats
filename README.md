@@ -6,7 +6,7 @@ A lightweight **Windhawk** mod for Windows 11 that displays a clean **Clock & Da
 ![Chronos Stats Preview](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
 
 ## Why a Separate Mod?
-Other mods focus on either the Lock Screen or text-based Desktop widgets separately. **Chronos Stats** combines both screens into one lightweight mod with identical circular vector CPU & RAM ring gauges, automatic high-usage alert glow, shared hex colors/fonts/date formats, and independent 9-point placement per screen.
+Existing mods handle the Lock Screen and Desktop separately, with different styles and settings. **Chronos Stats** combines both screens into one lightweight mod with matching circular vector CPU & RAM ring gauges, automatic high-usage alert glow, shared hex colors/fonts/date formats, and independent 9-point placement per screen.
 
 ## Features
 - **Both Screens:** Works on the Windows 11 Lock Screen (`LockApp.exe`) and Desktop (`explorer.exe`).
