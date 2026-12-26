@@ -1,0 +1,9 @@
+# Build outputs & temp files
+*.o
+*.obj
+*.dll
+*.pdb
+*.log
+.vscode/
+.DS_Store
+Thumbs.db
