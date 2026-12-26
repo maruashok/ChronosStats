@@ -167,6 +167,14 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
       $options:
         - below: "Below Ring (Icon Inside)"
         - inside: "Inside Ring (Compact)"
+    - clockTextAlign: auto
+      $name: "Clock & Date Line Alignment"
+      $description: "Align time pill, weekday, and date relative to each other. Auto centers Uppercase Spaced and matches screen anchor otherwise."
+      $options:
+        - auto: "Auto"
+        - left: "Left"
+        - center: "Center"
+        - right: "Right"
     - marginX: 54
       $name: "Horizontal Edge Margin (px)"
       $description: "Equal outer spacing from the left and right edges."
@@ -287,6 +295,13 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
       $options:
         - dot: "Dot (10.45 AM)"
         - colon: "Colon (10:45 AM)"
+    - pillIconPosition: auto
+      $name: "Clock Pill Icon Position"
+      $description: "Place the small clock icon on the left or right inside the time pill. Auto puts it left for Uppercase Spaced."
+      $options:
+        - auto: "Auto"
+        - left: "Left"
+        - right: "Right"
     - showSeconds: false
       $name: "Show Seconds"
       $description: "Show live seconds inside the time pill."
@@ -391,6 +406,8 @@ enum class AnchorH { Left, Center, Right };
 enum class AnchorV { Top, Middle, Bottom };
 enum class GaugeKind { Cpu, Ram, Gpu, Battery, Disk };
 enum class StatsLayoutMode { Auto, Row, Grid2 };
+enum class ClockAlignMode { Auto, Left, Center, Right };
+enum class PillIconMode { Auto, Left, Right };
 
 struct AnchorPos {
     AnchorH h = AnchorH::Left;
@@ -436,6 +453,8 @@ struct ModSettings {
     AnchorPos desktopStatsPos{AnchorH::Right, AnchorV::Middle};
 
     StatsLayoutMode statsLayout = StatsLayoutMode::Auto;
+    ClockAlignMode clockTextAlign = ClockAlignMode::Auto;
+    PillIconMode pillIconPosition = PillIconMode::Auto;
     bool percentInside = false;
     double marginX = 54.0;
     double marginY = 48.0;
@@ -473,6 +492,23 @@ struct ModSettings {
         if (statsLayout == StatsLayoutMode::Row) return gaugeCount;
         if (statsLayout == StatsLayoutMode::Grid2) return 2;
         return (gaugeCount >= 4) ? 2 : gaugeCount;
+    }
+
+    bool IsSpacedPreset() const {
+        return dateFormat == L"uppercase_spaced";
+    }
+
+    bool IsPillIconLeft() const {
+        if (pillIconPosition == PillIconMode::Left) return true;
+        if (pillIconPosition == PillIconMode::Right) return false;
+        return IsSpacedPreset();
+    }
+
+    AnchorH EffectiveClockAlign(AnchorH fallback) const {
+        if (clockTextAlign == ClockAlignMode::Left) return AnchorH::Left;
+        if (clockTextAlign == ClockAlignMode::Center) return AnchorH::Center;
+        if (clockTextAlign == ClockAlignMode::Right) return AnchorH::Right;
+        return IsSpacedPreset() ? AnchorH::Center : fallback;
     }
 };
 
@@ -613,6 +649,17 @@ static ModSettings ReadSettingsFromWindhawk() {
     if (sl == L"row") cfg.statsLayout = StatsLayoutMode::Row;
     else if (sl == L"grid") cfg.statsLayout = StatsLayoutMode::Grid2;
     else cfg.statsLayout = StatsLayoutMode::Auto;
+
+    std::wstring ca = ReadStrSetting(L"Layout.clockTextAlign");
+    if (ca == L"left") cfg.clockTextAlign = ClockAlignMode::Left;
+    else if (ca == L"center") cfg.clockTextAlign = ClockAlignMode::Center;
+    else if (ca == L"right") cfg.clockTextAlign = ClockAlignMode::Right;
+    else cfg.clockTextAlign = ClockAlignMode::Auto;
+
+    std::wstring ip = ReadStrSetting(L"TimeAndDate.pillIconPosition");
+    if (ip == L"left") cfg.pillIconPosition = PillIconMode::Left;
+    else if (ip == L"right") cfg.pillIconPosition = PillIconMode::Right;
+    else cfg.pillIconPosition = PillIconMode::Auto;
 
     cfg.percentInside = (ReadStrSetting(L"Layout.percentPosition") == L"inside");
     cfg.marginX = static_cast<double>(std::clamp(Wh_GetIntSetting(L"Layout.marginX"), 0, 400));
@@ -1409,9 +1456,14 @@ static void UpdateCircleGauge(CircleGaugeUi& ui, ActiveGaugeSpec const& spec, Mo
 
 static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
     const double s = cfg.scale;
+    const bool spaced = cfg.IsSpacedPreset();
+    const AnchorH textH = cfg.EffectiveClockAlign(cfg.lockClockPos.h);
+    const bool iconLeft = cfg.IsPillIconLeft();
+
     wuxm::FontFamily mainFont(cfg.fontFamily);
     wuxm::FontFamily weekdayFont(cfg.EffectiveWeekdayFont());
     wuxm::SolidColorBrush primaryBrush(cfg.primaryColor.ToWinRT());
+    wuxm::SolidColorBrush dateBrush(cfg.primaryColor.ToWinRT(spaced ? 225 : 255));
     wuxm::SolidColorBrush accentBrush(cfg.accentColor.ToWinRT());
     wuxm::SolidColorBrush pillTextBrush(cfg.pillTextColor.ToWinRT());
 
@@ -1423,39 +1475,43 @@ static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
         wuxc::Border pill;
         pill.Background(primaryBrush);
         pill.CornerRadius(wux::CornerRadius{24.0 * s, 24.0 * s, 24.0 * s, 24.0 * s});
-        pill.Padding(wux::Thickness{20.0 * s, 8.0 * s, 18.0 * s, 8.0 * s});
-        pill.HorizontalAlignment(ToXamlH(cfg.lockClockPos.h));
+        pill.Padding(wux::Thickness{18.0 * s, 8.0 * s, 18.0 * s, 8.0 * s});
+        pill.HorizontalAlignment(ToXamlH(textH));
 
         wuxc::StackPanel row;
         row.Orientation(wuxc::Orientation::Horizontal);
         row.VerticalAlignment(wux::VerticalAlignment::Center);
 
+        wuxc::TextBlock icon;
+        icon.FontFamily(wuxm::FontFamily(L"Segoe MDL2 Assets"));
+        icon.FontSize(18.0 * s);
+        icon.Foreground(pillTextBrush);
+        icon.VerticalAlignment(wux::VerticalAlignment::Center);
+        icon.Margin(iconLeft ? wux::Thickness{0.0, 1.0 * s, 10.0 * s, 0.0}
+                             : wux::Thickness{12.0 * s, 1.0 * s, 0.0, 0.0});
+        icon.Text(L"\uE121");
+
         g_timeText = wuxc::TextBlock();
         g_timeText.FontFamily(mainFont);
         g_timeText.FontWeight(wut::FontWeights::SemiBold());
-        g_timeText.FontSize(22.0 * s);
+        g_timeText.FontSize((spaced ? 20.0 : 22.0) * s);
         g_timeText.Foreground(pillTextBrush);
         g_timeText.VerticalAlignment(wux::VerticalAlignment::Center);
-        row.Children().Append(g_timeText);
 
         g_ampmText = wuxc::TextBlock();
         g_ampmText.FontFamily(mainFont);
         g_ampmText.FontWeight(wut::FontWeights::SemiBold());
-        g_ampmText.FontSize(13.0 * s);
+        g_ampmText.FontSize((spaced ? 20.0 : 13.0) * s);
         g_ampmText.Foreground(pillTextBrush);
-        g_ampmText.VerticalAlignment(wux::VerticalAlignment::Bottom);
-        g_ampmText.Margin(wux::Thickness{5.0 * s, 0.0, 0.0, 3.0 * s});
+        g_ampmText.VerticalAlignment(spaced ? wux::VerticalAlignment::Center : wux::VerticalAlignment::Bottom);
+        g_ampmText.Margin(spaced ? wux::Thickness{5.0 * s, 0.0, 0.0, 0.0}
+                                 : wux::Thickness{5.0 * s, 0.0, 0.0, 3.0 * s});
         g_ampmText.Visibility(cfg.use24Hour ? wux::Visibility::Collapsed : wux::Visibility::Visible);
-        row.Children().Append(g_ampmText);
 
-        wuxc::TextBlock icon;
-        icon.FontFamily(wuxm::FontFamily(L"Segoe MDL2 Assets"));
-        icon.FontSize(19.0 * s);
-        icon.Foreground(pillTextBrush);
-        icon.VerticalAlignment(wux::VerticalAlignment::Center);
-        icon.Margin(wux::Thickness{14.0 * s, 1.0 * s, 0.0, 0.0});
-        icon.Text(L"\uE121");
-        row.Children().Append(icon);
+        if (iconLeft) row.Children().Append(icon);
+        row.Children().Append(g_timeText);
+        row.Children().Append(g_ampmText);
+        if (!iconLeft) row.Children().Append(icon);
 
         pill.Child(row);
         panel.Children().Append(pill);
@@ -1464,27 +1520,27 @@ static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
     if (cfg.enableDate) {
         g_dayText = wuxc::TextBlock();
         g_dayText.FontFamily(weekdayFont);
-        g_dayText.FontWeight(wut::FontWeights::Light());
-        g_dayText.FontSize((cfg.dateFormat == L"uppercase_spaced" ? 46.0 : 54.0) * s);
+        g_dayText.FontWeight(spaced ? wut::FontWeights::Normal() : wut::FontWeights::Light());
+        g_dayText.FontSize((spaced ? 40.0 : 54.0) * s);
         g_dayText.Foreground(primaryBrush);
-        g_dayText.HorizontalAlignment(ToXamlH(cfg.lockClockPos.h));
-        g_dayText.TextAlignment(ToTextAlign(cfg.lockClockPos.h));
-        g_dayText.Margin(wux::Thickness{0.0, cfg.enableTime ? (2.0 * s) : 0.0, 0.0, 0.0});
+        g_dayText.HorizontalAlignment(ToXamlH(textH));
+        g_dayText.TextAlignment(ToTextAlign(textH));
+        g_dayText.Margin(wux::Thickness{0.0, cfg.enableTime ? (spaced ? 10.0 * s : 2.0 * s) : 0.0, 0.0, 0.0});
         g_dayText.Visibility(wux::Visibility::Collapsed);
-        if (cfg.dateFormat == L"uppercase_spaced") g_dayText.CharacterSpacing(180);
+        if (spaced) g_dayText.CharacterSpacing(280);
         panel.Children().Append(g_dayText);
 
         wuxc::TextBlock dateLine;
         dateLine.FontFamily(mainFont);
-        dateLine.FontWeight(wut::FontWeights::Medium());
-        dateLine.FontSize(24.0 * s);
-        dateLine.HorizontalAlignment(ToXamlH(cfg.lockClockPos.h));
-        dateLine.TextAlignment(ToTextAlign(cfg.lockClockPos.h));
-        dateLine.Margin(wux::Thickness{0.0, -2.0 * s, 0.0, 0.0});
+        dateLine.FontWeight(spaced ? wut::FontWeights::Normal() : wut::FontWeights::Medium());
+        dateLine.FontSize((spaced ? 16.0 : 24.0) * s);
+        dateLine.HorizontalAlignment(ToXamlH(textH));
+        dateLine.TextAlignment(ToTextAlign(textH));
+        dateLine.Margin(wux::Thickness{0.0, spaced ? 4.0 * s : -2.0 * s, 0.0, 0.0});
 
-        g_prefixRun = wuxd::Run(); g_prefixRun.Foreground(primaryBrush);
+        g_prefixRun = wuxd::Run(); g_prefixRun.Foreground(dateBrush);
         g_highlightRun = wuxd::Run(); g_highlightRun.Foreground(accentBrush);
-        g_suffixRun = wuxd::Run(); g_suffixRun.Foreground(primaryBrush);
+        g_suffixRun = wuxd::Run(); g_suffixRun.Foreground(dateBrush);
         dateLine.Inlines().Append(g_prefixRun);
         dateLine.Inlines().Append(g_highlightRun);
         dateLine.Inlines().Append(g_suffixRun);
@@ -2117,11 +2173,13 @@ static bool EnsureStyleResources(float dpiScale) {
         return f;
     };
 
-    g_fTime = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 22.0f * s);
-    g_fAmpm = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 13.0f * s);
-    g_fDay = makeFmt(g_cfg.EffectiveWeekdayFont(), DWRITE_FONT_WEIGHT_LIGHT,
-                     (g_cfg.dateFormat == L"uppercase_spaced" ? 46.0f : 54.0f) * s);
-    g_fDate = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_MEDIUM, 24.0f * s);
+    bool spaced = g_cfg.IsSpacedPreset();
+    g_fTime = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, (spaced ? 20.0f : 22.0f) * s);
+    g_fAmpm = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, (spaced ? 20.0f : 13.0f) * s);
+    g_fDay = makeFmt(g_cfg.EffectiveWeekdayFont(), spaced ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_LIGHT,
+                     (spaced ? 40.0f : 54.0f) * s);
+    g_fDate = makeFmt(g_cfg.fontFamily, spaced ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_MEDIUM,
+                      (spaced ? 16.0f : 24.0f) * s);
     g_fLbl = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_MEDIUM, 11.0f * s);
     g_fVal = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 15.0f * s);
     g_fValInside = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 13.0f * s);
@@ -2164,10 +2222,11 @@ static IDWriteTextLayout* CreateMeasuredLayout(IDWriteTextFormat* fmt, std::wstr
     IDWriteTextLayout* layout = nullptr;
     if (FAILED(g_dwFactory->CreateTextLayout(text.c_str(), static_cast<UINT32>(text.size()),
                                              fmt, maxW, 500.0f, &layout))) return nullptr;
-    if (charSpacing > 0.0f) {
+    if (charSpacing > 0.0f && text.size() > 1) {
         IDWriteTextLayout1* l1 = nullptr;
         if (SUCCEEDED(layout->QueryInterface(__uuidof(IDWriteTextLayout1), reinterpret_cast<void**>(&l1)))) {
-            DWRITE_TEXT_RANGE range{0, static_cast<UINT32>(text.size())};
+            // Apply spacing between characters only (no trailing gap after last glyph)
+            DWRITE_TEXT_RANGE range{0, static_cast<UINT32>(text.size() - 1)};
             l1->SetCharacterSpacing(0.0f, charSpacing, 0.0f, range);
             l1->Release();
         }
@@ -2361,8 +2420,12 @@ static void RenderDesktop(bool forceRedraw = false) {
     const float cardPadY = g_cfg.cardBackdrop ? (20.0f * s) : 0.0f;
 
     // Measure Clock group
-    const float iconSize = 19.0f * s;
-    const float pillPadX = 20.0f * s, pillPadY = 8.0f * s;
+    const bool spaced = g_cfg.IsSpacedPreset();
+    const AnchorH textH = g_cfg.EffectiveClockAlign(g_cfg.desktopClockPos.h);
+    const bool iconLeft = g_cfg.IsPillIconLeft();
+    const float iconSize = 18.0f * s;
+    const float pillPadX = 18.0f * s, pillPadY = 8.0f * s;
+    const float iconGap = (iconLeft ? 10.0f : 12.0f) * s;
     float clockInnerW = 0.0f, clockInnerH = 0.0f, pillW = 0.0f, pillH = 0.0f;
     D2D1_SIZE_F timeSz{}, ampmSz{}, daySz{}, preSz{}, hiSz{}, sufSz{};
     IDWriteTextLayout* dayLayout = nullptr;
@@ -2371,7 +2434,7 @@ static void RenderDesktop(bool forceRedraw = false) {
         if (auto* l = CreateMeasuredLayout(g_fTime, ft.main, 0.0f, timeSz)) l->Release();
         if (!ft.ampm.empty()) { if (auto* l = CreateMeasuredLayout(g_fAmpm, ft.ampm, 0.0f, ampmSz)) l->Release(); }
         float ampmGap = ft.ampm.empty() ? 0.0f : (5.0f * s);
-        pillW = pillPadX + timeSz.width + ampmGap + ampmSz.width + 13.0f * s + iconSize + (pillPadX - 2.0f * s);
+        pillW = pillPadX * 2.0f + timeSz.width + ampmGap + ampmSz.width + iconGap + iconSize;
         pillH = std::max(timeSz.height, iconSize) + pillPadY * 2.0f;
         clockInnerW = std::max(clockInnerW, pillW);
         clockInnerH += pillH;
@@ -2379,10 +2442,10 @@ static void RenderDesktop(bool forceRedraw = false) {
     float dateLineW = 0.0f, dateLineH = 0.0f;
     if (g_cfg.enableDate) {
         if (!fd.primaryLine.empty()) {
-            float daySpacing = (g_cfg.dateFormat == L"uppercase_spaced") ? (5.5f * s) : 0.0f;
+            float daySpacing = spaced ? (9.5f * s) : 0.0f;
             dayLayout = CreateMeasuredLayout(g_fDay, fd.primaryLine, daySpacing, daySz);
             clockInnerW = std::max(clockInnerW, daySz.width);
-            if (clockInnerH > 0.0f) clockInnerH += 2.0f * s;
+            if (clockInnerH > 0.0f) clockInnerH += (spaced ? 10.0f : 2.0f) * s;
             clockInnerH += daySz.height;
         }
         if (auto* l = CreateMeasuredLayout(g_fDate, fd.prefix, 0.0f, preSz)) l->Release();
@@ -2391,7 +2454,7 @@ static void RenderDesktop(bool forceRedraw = false) {
         dateLineW = preSz.width + hiSz.width + sufSz.width;
         dateLineH = std::max({preSz.height, hiSz.height, sufSz.height});
         clockInnerW = std::max(clockInnerW, dateLineW);
-        clockInnerH += dateLineH;
+        clockInnerH += (spaced ? 4.0f : -2.0f) * s + dateLineH;
     }
     float clockW = clockInnerW + cardPadX * 2.0f;
     float clockH = clockInnerH + cardPadY * 2.0f;
@@ -2484,37 +2547,45 @@ static void RenderDesktop(bool forceRedraw = false) {
             float ix = clockX + cardPadX;
             float curY = clockY + cardPadY;
             if (g_cfg.enableTime) {
-                float px = alignLineX(ix, clockInnerW, pillW, g_cfg.desktopClockPos.h);
+                float px = alignLineX(ix, clockInnerW, pillW, textH);
                 float pr = pillH / 2.0f;
                 g_dcTarget->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(px, curY, px + pillW, curY + pillH), pr, pr), g_brPrimary);
                 float tx = px + pillPadX;
+                if (iconLeft) {
+                    DrawD2DClockGlyph(g_dcTarget, g_brPillText, tx + iconSize / 2.0f, curY + pillH / 2.0f, iconSize);
+                    tx += iconSize + iconGap;
+                }
                 float ty = curY + (pillH - timeSz.height) / 2.0f;
                 g_dcTarget->DrawText(ft.main.c_str(), static_cast<UINT32>(ft.main.size()), g_fTime,
                                      D2D1::RectF(tx, ty, tx + timeSz.width + 10.0f, ty + timeSz.height + 4.0f), g_brPillText);
                 tx += timeSz.width;
                 if (!ft.ampm.empty() && g_fAmpm) {
                     tx += 5.0f * s;
-                    float ay = ty + timeSz.height - ampmSz.height - 2.0f * s;
+                    float ay = spaced ? (curY + (pillH - ampmSz.height) / 2.0f)
+                                      : (ty + timeSz.height - ampmSz.height - 2.0f * s);
                     g_dcTarget->DrawText(ft.ampm.c_str(), static_cast<UINT32>(ft.ampm.size()), g_fAmpm,
                                          D2D1::RectF(tx, ay, tx + ampmSz.width + 10.0f, ay + ampmSz.height + 4.0f), g_brPillText);
                     tx += ampmSz.width;
                 }
-                DrawD2DClockGlyph(g_dcTarget, g_brPillText, tx + 13.0f * s + iconSize / 2.0f, curY + pillH / 2.0f, iconSize);
-                curY += pillH + 2.0f * s;
+                if (!iconLeft) {
+                    DrawD2DClockGlyph(g_dcTarget, g_brPillText, tx + iconGap + iconSize / 2.0f, curY + pillH / 2.0f, iconSize);
+                }
+                curY += pillH + (spaced ? 10.0f : 2.0f) * s;
             }
             if (g_cfg.enableDate) {
                 if (dayLayout) {
-                    float dx = alignLineX(ix, clockInnerW, daySz.width, g_cfg.desktopClockPos.h);
+                    float dx = alignLineX(ix, clockInnerW, daySz.width, textH);
                     if (g_cfg.textShadow && g_brShadow) {
                         g_dcTarget->DrawTextLayout(D2D1::Point2F(dx + 1.5f * dpiScale, curY + 1.5f * dpiScale), dayLayout, g_brShadow);
                     }
                     g_dcTarget->DrawTextLayout(D2D1::Point2F(dx, curY), dayLayout, g_brPrimary);
-                    curY += daySz.height - 2.0f * s;
+                    curY += daySz.height + (spaced ? 4.0f : -2.0f) * s;
                 }
                 if (g_fDate) {
-                    float lx = alignLineX(ix, clockInnerW, dateLineW, g_cfg.desktopClockPos.h);
+                    auto* dateBrush = spaced ? g_brSoft : g_brPrimary;
+                    float lx = alignLineX(ix, clockInnerW, dateLineW, textH);
                     if (!fd.prefix.empty()) {
-                        DrawTextWithShadow(g_dcTarget, fd.prefix, g_fDate, D2D1::RectF(lx, curY, lx + preSz.width + 20.0f, curY + dateLineH + 6.0f), g_brPrimary, dpiScale);
+                        DrawTextWithShadow(g_dcTarget, fd.prefix, g_fDate, D2D1::RectF(lx, curY, lx + preSz.width + 20.0f, curY + dateLineH + 6.0f), dateBrush, dpiScale);
                         lx += preSz.width;
                     }
                     if (!fd.highlight.empty()) {
@@ -2522,7 +2593,7 @@ static void RenderDesktop(bool forceRedraw = false) {
                         lx += hiSz.width;
                     }
                     if (!fd.suffix.empty()) {
-                        DrawTextWithShadow(g_dcTarget, fd.suffix, g_fDate, D2D1::RectF(lx, curY, lx + sufSz.width + 20.0f, curY + dateLineH + 6.0f), g_brPrimary, dpiScale);
+                        DrawTextWithShadow(g_dcTarget, fd.suffix, g_fDate, D2D1::RectF(lx, curY, lx + sufSz.width + 20.0f, curY + dateLineH + 6.0f), dateBrush, dpiScale);
                     }
                 }
             }
