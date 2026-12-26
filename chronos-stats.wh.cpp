@@ -2,7 +2,7 @@
 // @id              chronos-stats
 // @name            Chronos Stats
 // @description     Minimal clock & date plus circular CPU, RAM, GPU, Battery, and Disk gauges with alert glow, network speed, theme presets, and optional frosted cards on BOTH Windows 11 Lock Screen and Desktop.
-// @version         1.1.0
+// @version         1.2.0
 // @author          Ashok Maru
 // @github          https://github.com/maruashok
 // @license         GPL-3.0-only
@@ -14,22 +14,21 @@
 
 // ==WindhawkModReadme==
 /*
-# Chronos Stats (`v1.1.0`)
+# Chronos Stats (`v1.2.0`)
 
-Brings a clean **Clock & Date widget**, **circular system ring gauges** (CPU, RAM, GPU, Battery, Disk) with built-in vector icons and automatic **high-usage / low-battery highlight glow**, and a compact **live network speed readout** to **both**:
-- **Windows 11 Lock Screen** (`LockApp.exe` — UWP XAML overlay; never touches `LogonUI.exe` / `winlogon.exe`)
+Brings a clean **Clock & Date widget**, optional **Greeting** & **Now Playing** media pill, **circular system ring gauges** (CPU, RAM, GPU, Battery, Disk) with built-in vector icons and automatic **high-usage / low-battery highlight glow**, and a compact **live network speed readout** to **both**:
+- **Windows 11 Lock Screen** (`LockApp.exe` — UWP XAML overlay driven by native `DispatcherTimer`; never touches `LogonUI.exe` / `winlogon.exe`)
 - **Windows 11 Desktop / Home Screen** (`explorer.exe` — click-through Direct2D overlay running on `Progman`'s thread)
 
 ## Preview
 ![Chronos Stats Preview](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
 
-## What's New in `v1.1.0`
-- **More Circular Gauges:** Optional **GPU** (3D engine utilization via PDH), **Battery** (with charging bolt & low-battery alert; auto-hides on PCs without a battery), and **Disk (`C:`)** gauges.
-- **Live Network Speed:** Compact `↓ / ↑` readout centered beneath the gauges (`GetIfTable2`).
-- **Flexible Gauge Layouts:** `Auto` (row for ≤3 gauges, `2×2` grid for 4+), `Row`, or `2-Column Grid`; plus `%` **below** ring or **inside** ring!
-- **One-Click Theme Presets:** `Crimson & Ivory`, `Cyber Cyan`, `Monochrome White`, `Emerald`, `Amber Gold`, or `Custom` hex codes.
-- **Frosted Card Backdrop & Drop Shadow:** Optional translucent rounded card with thin accent border behind each group and subtle text drop shadow.
-- **Locale-Aware Time & Date:** Localized AM/PM marker via `GetTimeFormatEx` and English-only ordinal suffixes (`st`/`nd`/`rd`/`th`).
+## What's New in `v1.2.0`
+- **Time-of-Day Greeting / Custom Text:** Automatic `Good Morning / Afternoon / Evening / Night` (+ optional name) or custom text line above the time pill.
+- **Now Playing Media Pill:** Shows active media track & artist via Windows GSMTC (`Windows.Media.Control`), auto-hiding when nothing is playing.
+- **True Acrylic Blur & Layered Glass Sheen:** Real `AcrylicBrush` (`HostBackdrop`) on Lock Screen cards and a crisp vertical sheen + hairline rim on Desktop cards (pixel-perfect rounded corners without rectangular blur bleed).
+- **Typography Controls:** Direct settings for weekday **font weight**, **letter spacing**, and **ring thickness**.
+- **Lock Screen `DispatcherTimer`:** Replaced the `WM_NULL` worker loop and 3-second visual-tree rescan with a native XAML `DispatcherTimer` running only on the Lock Screen UI thread.
 
 ## Security & Compatibility
 - Exclusively targets `LockApp.exe` and `explorer.exe`. Never injects into `LogonUI.exe` or `winlogon.exe`.
@@ -90,6 +89,12 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
     - enableNetwork: true
       $name: "Show Network Speed"
       $description: "Show compact download/upload speeds below the gauges."
+    - enableGreeting: false
+      $name: "Show Greeting / Custom Text"
+      $description: "Show a time-of-day greeting or custom line above the time pill."
+    - enableMedia: false
+      $name: "Show Now Playing (Media)"
+      $description: "Show current playing track & artist (auto-hides when paused or idle)."
   $name: "Modules"
   $description: "Turn individual widgets on or off independently."
 
@@ -207,6 +212,9 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
     - cardOpacity: 55
       $name: "Card Opacity (%)"
       $description: "Opacity of the frosted card backdrop (0-100)."
+    - cardBlur: true
+      $name: "Acrylic Blur / Glass Sheen"
+      $description: "Uses real AcrylicBrush blur on Lock Screen and a layered glass sheen on Desktop rounded cards."
     - textShadow: false
       $name: "Text Drop Shadow"
       $description: "Add a subtle dark drop shadow behind text for bright wallpapers."
@@ -285,6 +293,42 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
   $name: "Fonts"
   $description: "Choose from built-in Windows fonts or type a custom font name."
 
+- Greeting:
+    - mode: auto
+      $name: "Greeting Mode"
+      $description: "Automatic time-of-day greeting or custom text line."
+      $options:
+        - auto: "Auto (Good Morning / Afternoon / Evening / Night)"
+        - custom: "Custom Text"
+    - userName: ""
+      $name: "Your Name (Optional)"
+      $description: "Appended to Auto greetings (e.g., Good Afternoon, Ashok)."
+    - customText: ""
+      $name: "Custom Greeting Text"
+      $description: "Displayed when Greeting Mode is set to Custom Text."
+  $name: "Greeting"
+  $description: "Configure the optional greeting line above the clock."
+
+- Typography:
+    - weekdayWeight: auto
+      $name: "Weekday Font Weight"
+      $description: "Auto uses Normal for Uppercase Spaced and Light for other formats."
+      $options:
+        - auto: "Auto"
+        - thin: "Thin"
+        - light: "Light"
+        - normal: "Normal"
+        - semibold: "SemiBold"
+        - bold: "Bold"
+    - weekdaySpacing: -1
+      $name: "Weekday Letter Spacing (px)"
+      $description: "Set -1 for Auto (9.5 px on Uppercase Spaced, 0 otherwise), or 0-24 px."
+    - ringThickness: 5
+      $name: "Gauge Ring Thickness (px)"
+      $description: "Progress arc thickness before scaling (2-12 px)."
+  $name: "Typography & Ring Style"
+  $description: "Fine-tune weekday weight, letter spacing, and circular ring thickness."
+
 - TimeAndDate:
     - use24Hour: false
       $name: "Use 24-Hour Clock"
@@ -343,6 +387,7 @@ Licensed under **GPL-3.0-only**. The `LockApp.exe` UI-thread marshalling, visual
 
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.Media.Control.h>
 #include <winrt/Windows.UI.h>
 #include <winrt/Windows.UI.Text.h>
 #include <winrt/Windows.UI.Xaml.h>
@@ -446,6 +491,16 @@ struct ModSettings {
     bool enableBattery = true;
     bool enableDisk = false;
     bool enableNetwork = true;
+    bool enableGreeting = false;
+    bool enableMedia = false;
+
+    std::wstring greetingMode = L"auto";
+    std::wstring greetingName;
+    std::wstring greetingCustom;
+
+    std::wstring weekdayWeight = L"auto";
+    double weekdaySpacing = -1.0;
+    double ringThickness = 5.0;
 
     AnchorPos lockClockPos{AnchorH::Left, AnchorV::Middle};
     AnchorPos lockStatsPos{AnchorH::Right, AnchorV::Middle};
@@ -462,6 +517,7 @@ struct ModSettings {
     double scale = 1.0;
 
     bool cardBackdrop = false;
+    bool cardBlur = true;
     double cardOpacity = 0.55;
     bool textShadow = false;
     ColorRGBA cardBgColor{255, 10, 12, 18};
@@ -639,6 +695,20 @@ static ModSettings ReadSettingsFromWindhawk() {
     cfg.enableBattery = Wh_GetIntSetting(L"Modules.enableBattery") != 0;
     cfg.enableDisk = Wh_GetIntSetting(L"Modules.enableDisk") != 0;
     cfg.enableNetwork = Wh_GetIntSetting(L"Modules.enableNetwork") != 0;
+    cfg.enableGreeting = Wh_GetIntSetting(L"Modules.enableGreeting") != 0;
+    cfg.enableMedia = Wh_GetIntSetting(L"Modules.enableMedia") != 0;
+
+    std::wstring gm = ReadStrSetting(L"Greeting.mode");
+    cfg.greetingMode = gm.empty() ? L"auto" : gm;
+    cfg.greetingName = ReadStrSetting(L"Greeting.userName");
+    cfg.greetingCustom = ReadStrSetting(L"Greeting.customText");
+
+    std::wstring ww = ReadStrSetting(L"Typography.weekdayWeight");
+    cfg.weekdayWeight = ww.empty() ? L"auto" : ww;
+    int ws = Wh_GetIntSetting(L"Typography.weekdaySpacing");
+    cfg.weekdaySpacing = (ws < 0) ? -1.0 : static_cast<double>(std::clamp(ws, 0, 24));
+    int rt = Wh_GetIntSetting(L"Typography.ringThickness");
+    cfg.ringThickness = static_cast<double>(std::clamp(rt <= 0 ? 5 : rt, 2, 12));
 
     cfg.lockClockPos = ParseAnchor(ReadStrSetting(L"LockScreenPosition.clockPosition"), {AnchorH::Left, AnchorV::Middle});
     cfg.lockStatsPos = ParseAnchor(ReadStrSetting(L"LockScreenPosition.statsPosition"), {AnchorH::Right, AnchorV::Middle});
@@ -672,6 +742,7 @@ static ModSettings ReadSettingsFromWindhawk() {
 
     ApplyThemePreset(ReadStrSetting(L"Appearance.themePreset"), cfg);
     cfg.cardBackdrop = Wh_GetIntSetting(L"Appearance.cardBackdrop") != 0;
+    cfg.cardBlur = Wh_GetIntSetting(L"Appearance.cardBlur") != 0;
     int co = Wh_GetIntSetting(L"Appearance.cardOpacity");
     cfg.cardOpacity = static_cast<double>(std::clamp(co < 0 ? 55 : co, 0, 100)) / 100.0;
     cfg.textShadow = Wh_GetIntSetting(L"Appearance.textShadow") != 0;
@@ -1076,6 +1147,128 @@ static std::vector<ActiveGaugeSpec> BuildActiveGauges(ModSettings const& cfg, St
     return out;
 }
 
+static std::wstring FormatGreeting(SYSTEMTIME const& st, ModSettings const& cfg) {
+    if (!cfg.enableGreeting) return {};
+    if (cfg.greetingMode == L"custom") return cfg.greetingCustom;
+    const wchar_t* base = L"Good Night";
+    if (st.wHour >= 5 && st.wHour < 12) base = L"Good Morning";
+    else if (st.wHour >= 12 && st.wHour < 17) base = L"Good Afternoon";
+    else if (st.wHour >= 17 && st.wHour < 22) base = L"Good Evening";
+    std::wstring out(base);
+    if (!cfg.greetingName.empty()) {
+        out += L", ";
+        out += cfg.greetingName;
+    }
+    return out;
+}
+
+static wut::FontWeight ResolveXamlWeight(std::wstring const& key, bool spaced) {
+    if (key == L"thin") return wut::FontWeights::Thin();
+    if (key == L"light") return wut::FontWeights::Light();
+    if (key == L"normal") return wut::FontWeights::Normal();
+    if (key == L"semibold") return wut::FontWeights::SemiBold();
+    if (key == L"bold") return wut::FontWeights::Bold();
+    return spaced ? wut::FontWeights::Normal() : wut::FontWeights::Light();
+}
+
+static DWRITE_FONT_WEIGHT ResolveDWriteWeight(std::wstring const& key, bool spaced) {
+    if (key == L"thin") return DWRITE_FONT_WEIGHT_THIN;
+    if (key == L"light") return DWRITE_FONT_WEIGHT_LIGHT;
+    if (key == L"normal") return DWRITE_FONT_WEIGHT_NORMAL;
+    if (key == L"semibold") return DWRITE_FONT_WEIGHT_SEMI_BOLD;
+    if (key == L"bold") return DWRITE_FONT_WEIGHT_BOLD;
+    return spaced ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_LIGHT;
+}
+
+// ---------------------------------------------------------------------------
+// Async Now Playing Media Poller (Windows GSMTC)
+// ---------------------------------------------------------------------------
+
+namespace MediaPoller {
+
+std::mutex g_mediaMutex;
+std::wstring g_mediaLine;
+HANDLE g_mediaThread = nullptr;
+
+static std::wstring GetLine() {
+    std::lock_guard<std::mutex> lock(g_mediaMutex);
+    return g_mediaLine;
+}
+
+static void SetLine(std::wstring s) {
+    std::lock_guard<std::mutex> lock(g_mediaMutex);
+    g_mediaLine = std::move(s);
+}
+
+static std::wstring Truncate(std::wstring s, size_t maxLen) {
+    if (s.size() <= maxLen) return s;
+    s.resize(maxLen - 1);
+    s.push_back(L'\u2026');
+    return s;
+}
+
+static DWORD WINAPI PollThreadProc(LPVOID) {
+    try { winrt::init_apartment(winrt::apartment_type::multi_threaded); } catch (...) {}
+    using GSM = winrt::Windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager;
+    GSM manager{nullptr};
+
+    while (WaitForSingleObject(g_stopEvent, 0) == WAIT_TIMEOUT) {
+        ModSettings cfg = GetSettingsSnapshot();
+        if (!cfg.enableMedia || !g_isSystemAwake.load() || !g_isDisplayOn.load()) {
+            SetLine({});
+            if (WaitForSingleObject(g_stopEvent, 2000) != WAIT_TIMEOUT) break;
+            continue;
+        }
+        try {
+            if (!manager) {
+                manager = GSM::RequestAsync().get();
+            }
+            std::wstring line;
+            if (manager) {
+                auto session = manager.GetCurrentSession();
+                if (session) {
+                    auto info = session.GetPlaybackInfo();
+                    if (info.PlaybackStatus() == winrt::Windows::Media::Control::GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing) {
+                        auto props = session.TryGetMediaPropertiesAsync().get();
+                        if (props) {
+                            std::wstring title = props.Title().c_str();
+                            std::wstring artist = props.Artist().c_str();
+                            if (!title.empty()) {
+                                line = artist.empty() ? title : (title + L" \u2014 " + artist);
+                                line = Truncate(line, 44);
+                            }
+                        }
+                    }
+                }
+            }
+            SetLine(std::move(line));
+        } catch (...) {
+            manager = nullptr;
+            SetLine({});
+        }
+        if (WaitForSingleObject(g_stopEvent, 2000) != WAIT_TIMEOUT) break;
+    }
+    manager = nullptr;
+    SetLine({});
+    return 0;
+}
+
+static void Start() {
+    if (g_mediaThread) return;
+    g_mediaThread = CreateThread(nullptr, 0, PollThreadProc, nullptr, 0, nullptr);
+}
+
+static void Stop() {
+    if (g_mediaThread) {
+        WaitForSingleObject(g_mediaThread, INFINITE);
+        CloseHandle(g_mediaThread);
+        g_mediaThread = nullptr;
+    }
+    SetLine({});
+}
+
+}  // namespace MediaPoller
+
 // ---------------------------------------------------------------------------
 // Power / Display Notifications
 // ---------------------------------------------------------------------------
@@ -1136,14 +1329,21 @@ UINT g_runOnUiThreadMsg = 0;
 [[clang::no_destroy]] std::optional<std::vector<TrackedElement>> g_hiddenClock;
 [[clang::no_destroy]] std::optional<std::vector<TrackedElement>> g_hiddenWidgets;
 
+[[clang::no_destroy]] wuxc::TextBlock g_greetingText{nullptr};
 [[clang::no_destroy]] wuxc::TextBlock g_timeText{nullptr};
 [[clang::no_destroy]] wuxc::TextBlock g_ampmText{nullptr};
 [[clang::no_destroy]] wuxc::TextBlock g_dayText{nullptr};
 [[clang::no_destroy]] wuxd::Run g_prefixRun{nullptr};
 [[clang::no_destroy]] wuxd::Run g_highlightRun{nullptr};
 [[clang::no_destroy]] wuxd::Run g_suffixRun{nullptr};
+[[clang::no_destroy]] wuxc::Border g_mediaPill{nullptr};
+[[clang::no_destroy]] wuxc::TextBlock g_mediaText{nullptr};
 [[clang::no_destroy]] wuxc::TextBlock g_netText{nullptr};
 [[clang::no_destroy]] std::vector<CircleGaugeUi> g_gauges;
+[[clang::no_destroy]] wux::DispatcherTimer g_timer{nullptr};
+winrt::event_token g_timerToken{};
+std::wstring g_lastGreetingKey;
+std::wstring g_lastMediaKey;
 
 ModSettings g_uiCfg;
 CpuSampler g_cpuSampler;
@@ -1304,7 +1504,21 @@ static wux::UIElement WrapCardIfNeeded(wux::UIElement const& child, ModSettings 
     const double s = cfg.scale;
     wuxc::Border card;
     uint8_t bgA = static_cast<uint8_t>(std::clamp(std::lround(cfg.cardOpacity * 255.0), 0L, 255L));
-    card.Background(wuxm::SolidColorBrush(cfg.cardBgColor.ToWinRT(bgA)));
+    bool usedAcrylic = false;
+    if (cfg.cardBlur) {
+        try {
+            wuxm::AcrylicBrush acrylic;
+            acrylic.BackgroundSource(wuxm::AcrylicBackgroundSource::HostBackdrop);
+            acrylic.TintColor(cfg.cardBgColor.ToWinRT(255));
+            acrylic.TintOpacity(std::clamp(cfg.cardOpacity, 0.1, 0.95));
+            acrylic.FallbackColor(cfg.cardBgColor.ToWinRT(bgA));
+            card.Background(acrylic);
+            usedAcrylic = true;
+        } catch (...) {}
+    }
+    if (!usedAcrylic) {
+        card.Background(wuxm::SolidColorBrush(cfg.cardBgColor.ToWinRT(bgA)));
+    }
     card.BorderBrush(wuxm::SolidColorBrush(cfg.accentColor.ToWinRT(85)));
     card.BorderThickness(wux::Thickness{1.0, 1.0, 1.0, 1.0});
     card.CornerRadius(wux::CornerRadius{18.0 * s, 18.0 * s, 18.0 * s, 18.0 * s});
@@ -1317,8 +1531,8 @@ static wux::UIElement WrapCardIfNeeded(wux::UIElement const& child, ModSettings 
 static wuxc::StackPanel BuildCircleGauge(ActiveGaugeSpec const& spec, ModSettings const& cfg, CircleGaugeUi& ui) {
     const double s = cfg.scale;
     const double box = 92.0 * s;
+    const double strokeW = std::max(2.0, cfg.ringThickness * s);
     const double r = 36.0 * s;
-    const double strokeW = std::max(3.5, 5.0 * s);
 
     ui.kind = spec.kind;
     ui.iconBrush = wuxm::SolidColorBrush(cfg.primaryColor.ToWinRT(240));
@@ -1471,6 +1685,19 @@ static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
     panel.Orientation(wuxc::Orientation::Vertical);
     panel.HorizontalAlignment(ToXamlH(cfg.lockClockPos.h));
 
+    if (cfg.enableGreeting) {
+        g_greetingText = wuxc::TextBlock();
+        g_greetingText.FontFamily(mainFont);
+        g_greetingText.FontWeight(wut::FontWeights::Medium());
+        g_greetingText.FontSize(13.5 * s);
+        g_greetingText.Foreground(wuxm::SolidColorBrush(cfg.primaryColor.ToWinRT(205)));
+        g_greetingText.HorizontalAlignment(ToXamlH(textH));
+        g_greetingText.TextAlignment(ToTextAlign(textH));
+        g_greetingText.Margin(wux::Thickness{0.0, 0.0, 0.0, 8.0 * s});
+        g_greetingText.Visibility(wux::Visibility::Collapsed);
+        panel.Children().Append(g_greetingText);
+    }
+
     if (cfg.enableTime) {
         wuxc::Border pill;
         pill.Background(primaryBrush);
@@ -1520,14 +1747,15 @@ static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
     if (cfg.enableDate) {
         g_dayText = wuxc::TextBlock();
         g_dayText.FontFamily(weekdayFont);
-        g_dayText.FontWeight(spaced ? wut::FontWeights::Normal() : wut::FontWeights::Light());
+        g_dayText.FontWeight(ResolveXamlWeight(cfg.weekdayWeight, spaced));
         g_dayText.FontSize((spaced ? 40.0 : 54.0) * s);
         g_dayText.Foreground(primaryBrush);
         g_dayText.HorizontalAlignment(ToXamlH(textH));
         g_dayText.TextAlignment(ToTextAlign(textH));
         g_dayText.Margin(wux::Thickness{0.0, cfg.enableTime ? (spaced ? 10.0 * s : 2.0 * s) : 0.0, 0.0, 0.0});
         g_dayText.Visibility(wux::Visibility::Collapsed);
-        if (spaced) g_dayText.CharacterSpacing(280);
+        double sp = (cfg.weekdaySpacing >= 0.0) ? (cfg.weekdaySpacing * 29.0) : (spaced ? 280.0 : 0.0);
+        if (sp > 0.0) g_dayText.CharacterSpacing(static_cast<int32_t>(std::lround(sp)));
         panel.Children().Append(g_dayText);
 
         wuxc::TextBlock dateLine;
@@ -1545,6 +1773,42 @@ static wux::UIElement BuildClockGroup(ModSettings const& cfg) {
         dateLine.Inlines().Append(g_highlightRun);
         dateLine.Inlines().Append(g_suffixRun);
         panel.Children().Append(dateLine);
+    }
+
+    if (cfg.enableMedia) {
+        g_mediaPill = wuxc::Border();
+        g_mediaPill.Background(wuxm::SolidColorBrush(cfg.primaryColor.ToWinRT(26)));
+        g_mediaPill.BorderBrush(wuxm::SolidColorBrush(cfg.primaryColor.ToWinRT(55)));
+        g_mediaPill.BorderThickness(wux::Thickness{1.0, 1.0, 1.0, 1.0});
+        g_mediaPill.CornerRadius(wux::CornerRadius{14.0 * s, 14.0 * s, 14.0 * s, 14.0 * s});
+        g_mediaPill.Padding(wux::Thickness{12.0 * s, 5.0 * s, 12.0 * s, 5.0 * s});
+        g_mediaPill.Margin(wux::Thickness{0.0, 12.0 * s, 0.0, 0.0});
+        g_mediaPill.HorizontalAlignment(ToXamlH(textH));
+        g_mediaPill.Visibility(wux::Visibility::Collapsed);
+
+        wuxc::StackPanel mrow;
+        mrow.Orientation(wuxc::Orientation::Horizontal);
+        mrow.VerticalAlignment(wux::VerticalAlignment::Center);
+
+        wuxc::TextBlock micon;
+        micon.FontFamily(wuxm::FontFamily(L"Segoe MDL2 Assets"));
+        micon.FontSize(12.5 * s);
+        micon.Foreground(accentBrush);
+        micon.VerticalAlignment(wux::VerticalAlignment::Center);
+        micon.Margin(wux::Thickness{0.0, 0.0, 8.0 * s, 0.0});
+        micon.Text(L"\uE8D6");
+
+        g_mediaText = wuxc::TextBlock();
+        g_mediaText.FontFamily(mainFont);
+        g_mediaText.FontWeight(wut::FontWeights::Medium());
+        g_mediaText.FontSize(12.0 * s);
+        g_mediaText.Foreground(primaryBrush);
+        g_mediaText.VerticalAlignment(wux::VerticalAlignment::Center);
+
+        mrow.Children().Append(micon);
+        mrow.Children().Append(g_mediaText);
+        g_mediaPill.Child(mrow);
+        panel.Children().Append(g_mediaPill);
     }
 
     return WrapCardIfNeeded(panel, cfg, cfg.lockClockPos.h);
@@ -1619,7 +1883,7 @@ static wuxc::Grid BuildOverlay(ModSettings const& cfg, StatsSnapshot const& st) 
     root.Margin(wux::Thickness{cfg.marginX, cfg.marginY, cfg.marginX, cfg.marginY});
 
     auto specs = BuildActiveGauges(cfg, st);
-    bool hasClock = cfg.enableTime || cfg.enableDate;
+    bool hasClock = cfg.enableTime || cfg.enableDate || cfg.enableGreeting || cfg.enableMedia;
     bool hasStats = !specs.empty() || cfg.enableNetwork;
     if (!hasClock && !hasStats) return root;
 
@@ -1650,11 +1914,14 @@ static wuxc::Grid BuildOverlay(ModSettings const& cfg, StatsSnapshot const& st) 
 }
 
 static void ResetUiRefs() {
+    g_greetingText = nullptr;
     g_timeText = nullptr; g_ampmText = nullptr; g_dayText = nullptr;
     g_prefixRun = nullptr; g_highlightRun = nullptr; g_suffixRun = nullptr;
+    g_mediaPill = nullptr; g_mediaText = nullptr;
     g_netText = nullptr;
     g_gauges.clear();
     g_lastTimeKey.clear(); g_lastDateKey.clear();
+    g_lastGreetingKey.clear(); g_lastMediaKey.clear();
     g_cpuSampler.Reset(); g_gpuSampler.Close(); g_diskSampler.Reset(); g_netSampler.Reset();
 }
 
@@ -1662,6 +1929,24 @@ static void UpdateContent() {
     if (!g_overlayRoot) return;
     SYSTEMTIME st{};
     GetLocalTime(&st);
+
+    if (g_uiCfg.enableGreeting && g_greetingText) {
+        std::wstring gr = FormatGreeting(st, g_uiCfg);
+        if (gr != g_lastGreetingKey) {
+            g_lastGreetingKey = gr;
+            g_greetingText.Text(gr);
+            g_greetingText.Visibility(gr.empty() ? wux::Visibility::Collapsed : wux::Visibility::Visible);
+        }
+    }
+
+    if (g_uiCfg.enableMedia && g_mediaPill && g_mediaText) {
+        std::wstring ml = MediaPoller::GetLine();
+        if (ml != g_lastMediaKey) {
+            g_lastMediaKey = ml;
+            g_mediaText.Text(ml);
+            g_mediaPill.Visibility(ml.empty() ? wux::Visibility::Collapsed : wux::Visibility::Visible);
+        }
+    }
 
     if (g_uiCfg.enableTime && g_timeText) {
         auto ft = FormatCurrentTime(st, g_uiCfg);
@@ -1817,9 +2102,10 @@ static void AttachToTree() {
         RemoveOverlay(); ResetUiRefs(); g_lockRootGrid = scan.root;
     }
 
-    bool anyMod = g_uiCfg.enableTime || g_uiCfg.enableDate || g_uiCfg.enableCPU ||
-                  g_uiCfg.enableRAM || g_uiCfg.enableGPU || g_uiCfg.enableBattery ||
-                  g_uiCfg.enableDisk || g_uiCfg.enableNetwork;
+    bool anyMod = g_uiCfg.enableTime || g_uiCfg.enableDate || g_uiCfg.enableGreeting ||
+                  g_uiCfg.enableMedia || g_uiCfg.enableCPU || g_uiCfg.enableRAM ||
+                  g_uiCfg.enableGPU || g_uiCfg.enableBattery || g_uiCfg.enableDisk ||
+                  g_uiCfg.enableNetwork;
     bool active = g_uiCfg.enableOnLockScreen && anyMod;
     SyncTracked(g_hiddenClock, scan.clockEls, g_uiCfg.enableOnLockScreen && (g_uiCfg.enableTime || g_uiCfg.enableDate));
     SyncTracked(g_hiddenWidgets, scan.widgetEls, g_uiCfg.enableOnLockScreen && g_uiCfg.hideDefaultLockWidgets);
@@ -1882,9 +2168,6 @@ static void OnUiTick() {
     ULONGLONG rt = g_resumeTimeMs.load();
     if (rt != 0 && (now < rt || (now - rt) < kWakeGracePeriodMs)) return;
 
-    int interval = g_uiCfg.showSeconds ? 500 : 1000;
-    if ((now - g_lastUiTick) < static_cast<ULONGLONG>(interval)) return;
-
     HWND wnd = g_coreWindow.load();
     if (!wnd || !IsWindow(wnd) || !IsWindowVisible(wnd)) return;
     try { auto w = wux::Window::Current(); if (!w || !w.Visible()) return; } catch (...) { return; }
@@ -1892,23 +2175,42 @@ static void OnUiTick() {
     g_lastUiTick = now;
     if (g_settingsDirty.exchange(false)) {
         try { RebuildOnUiThread(nullptr); } catch (...) { g_settingsDirty = true; }
+        if (g_timer) {
+            int ms = g_uiCfg.showSeconds ? 500 : 1000;
+            g_timer.Interval(std::chrono::milliseconds(ms));
+        }
         return;
     }
-    if (!g_lockRootGrid || (g_uiCfg.enableOnLockScreen && !g_overlayRoot) || (now - g_lastFullScan) >= 3000) {
-        g_lastFullScan = now; AttachToTree();
+    if (!g_lockRootGrid || (g_uiCfg.enableOnLockScreen && !g_overlayRoot) || !IsOverlayAttached()) {
+        AttachToTree();
     } else if (g_overlayRoot) {
         UpdateContent();
     }
 }
 
-static LRESULT CALLBACK GetMsgHookProc(int nCode, WPARAM wParam, LPARAM lParam) {
-    if (nCode == HC_ACTION) { try { OnUiTick(); } catch (...) {} }
-    return CallNextHookEx(nullptr, nCode, wParam, lParam);
+static void WINAPI StartTimerOnUiThread(PVOID) {
+    try {
+        if (!g_timer) {
+            g_timer = wux::DispatcherTimer();
+            int ms = g_uiCfg.showSeconds ? 500 : 1000;
+            g_timer.Interval(std::chrono::milliseconds(ms));
+            g_timerToken = g_timer.Tick([](wuf::IInspectable const&, wuf::IInspectable const&) {
+                try { OnUiTick(); } catch (...) {}
+            });
+            g_timer.Start();
+        }
+        AttachToTree();
+    } catch (...) {}
 }
 
 static void WINAPI TeardownOnUiThread(PVOID) {
-    HHOOK hook = g_getMessageHook.exchange(nullptr);
-    if (hook) UnhookWindowsHookEx(hook);
+    if (g_timer) {
+        try {
+            g_timer.Stop();
+            g_timer.Tick(g_timerToken);
+        } catch (...) {}
+        g_timer = nullptr;
+    }
     RestoreTracked(g_hiddenClock);
     RestoreTracked(g_hiddenWidgets);
     RemoveOverlay();
@@ -1929,33 +2231,24 @@ static BOOL CALLBACK FindCoreWindowProc(HWND hWnd, LPARAM lParam) {
 }
 
 static DWORD WINAPI WorkerProc(LPVOID) {
+    // One-shot bootstrap: find CoreWindow, install native DispatcherTimer on UI thread, then exit.
     while (WaitForSingleObject(g_stopEvent, 250) == WAIT_TIMEOUT) {
-        if (g_getMessageHook.load()) break;
         if (!g_isSystemAwake.load() || !g_isDisplayOn.load()) continue;
         HWND wnd = nullptr;
         EnumWindows(FindCoreWindowProc, reinterpret_cast<LPARAM>(&wnd));
         if (!wnd || !IsWindowVisible(wnd)) continue;
-        DWORD tid = GetWindowThreadProcessId(wnd, nullptr);
-        HHOOK hook = SetWindowsHookExW(WH_GETMESSAGE, GetMsgHookProc, nullptr, tid);
-        if (hook) { g_coreWindow = wnd; g_getMessageHook = hook; break; }
-    }
-    while (WaitForSingleObject(g_stopEvent, 500) == WAIT_TIMEOUT) {
-        if (!g_isSystemAwake.load() || !g_isDisplayOn.load()) continue;
-        ULONGLONG now = GetTickCount64();
-        ULONGLONG rt = g_resumeTimeMs.load();
-        if (rt != 0 && (now < rt || (now - rt) < kWakeGracePeriodMs)) continue;
-        HWND wnd = g_coreWindow.load();
-        if (!wnd) continue;
-        if (!IsWindow(wnd)) break;
-        if (!IsWindowVisible(wnd)) continue;
-        PostMessageW(wnd, WM_NULL, 0, 0);
+        g_coreWindow = wnd;
+        if (RunOnUiThread(wnd, StartTimerOnUiThread, nullptr)) {
+            break;
+        }
+        g_coreWindow = nullptr;
     }
     return 0;
 }
 
 BOOL Init() {
     g_uiCfg = GetSettingsSnapshot();
-    g_runOnUiThreadMsg = RegisterWindowMessageW(L"Windhawk_ChronosStats_Lock_RunOnUi_v1");
+    g_runOnUiThreadMsg = RegisterWindowMessageW(L"Windhawk_ChronosStats_Lock_RunOnUi_v12");
     if (!g_runOnUiThreadMsg) return FALSE;
     g_workerThread = CreateThread(nullptr, 0, WorkerProc, nullptr, 0, nullptr);
     return g_workerThread != nullptr;
@@ -1963,8 +2256,9 @@ BOOL Init() {
 
 void SettingsChanged() {
     HWND wnd = g_coreWindow.load();
-    HHOOK hook = g_getMessageHook.load();
-    if (hook && wnd && IsWindow(wnd) && RunOnUiThread(wnd, RebuildOnUiThread, nullptr)) return;
+    if (wnd && IsWindow(wnd) && RunOnUiThread(wnd, RebuildOnUiThread, nullptr)) {
+        return;
+    }
     g_settingsDirty = true;
 }
 
@@ -1975,15 +2269,8 @@ void Uninit() {
         g_workerThread = nullptr;
     }
     HWND wnd = g_coreWindow.load();
-    HHOOK hook = g_getMessageHook.load();
-    if (wnd && hook && IsWindow(wnd)) {
-        if (!RunOnUiThread(wnd, TeardownOnUiThread, nullptr)) {
-            HHOOK rem = g_getMessageHook.exchange(nullptr);
-            if (rem) UnhookWindowsHookEx(rem);
-        }
-    } else {
-        HHOOK rem = g_getMessageHook.exchange(nullptr);
-        if (rem) UnhookWindowsHookEx(rem);
+    if (wnd && IsWindow(wnd)) {
+        RunOnUiThread(wnd, TeardownOnUiThread, nullptr);
     }
     g_coreWindow = nullptr;
 }
@@ -2021,6 +2308,8 @@ IDWriteTextFormat* g_fDate = nullptr;
 IDWriteTextFormat* g_fLbl = nullptr;
 IDWriteTextFormat* g_fVal = nullptr;
 IDWriteTextFormat* g_fValInside = nullptr;
+IDWriteTextFormat* g_fGreeting = nullptr;
+IDWriteTextFormat* g_fMedia = nullptr;
 IDWriteTextFormat* g_fNet = nullptr;
 
 ID2D1SolidColorBrush* g_brPrimary = nullptr;
@@ -2133,7 +2422,7 @@ static void DestroySurface() {
 static void DestroyStyleResources() {
     SafeRelease(g_fTime); SafeRelease(g_fAmpm); SafeRelease(g_fDay);
     SafeRelease(g_fDate); SafeRelease(g_fLbl); SafeRelease(g_fVal);
-    SafeRelease(g_fValInside); SafeRelease(g_fNet);
+    SafeRelease(g_fValInside); SafeRelease(g_fGreeting); SafeRelease(g_fMedia); SafeRelease(g_fNet);
     SafeRelease(g_brPrimary); SafeRelease(g_brSoft); SafeRelease(g_brTrack);
     SafeRelease(g_brAccent); SafeRelease(g_brPillText); SafeRelease(g_brAlert);
     SafeRelease(g_brAlertFill); SafeRelease(g_brAlertStroke); SafeRelease(g_brIdleFill);
@@ -2176,10 +2465,12 @@ static bool EnsureStyleResources(float dpiScale) {
     bool spaced = g_cfg.IsSpacedPreset();
     g_fTime = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, (spaced ? 20.0f : 22.0f) * s);
     g_fAmpm = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, (spaced ? 20.0f : 13.0f) * s);
-    g_fDay = makeFmt(g_cfg.EffectiveWeekdayFont(), spaced ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_LIGHT,
+    g_fDay = makeFmt(g_cfg.EffectiveWeekdayFont(), ResolveDWriteWeight(g_cfg.weekdayWeight, spaced),
                      (spaced ? 40.0f : 54.0f) * s);
     g_fDate = makeFmt(g_cfg.fontFamily, spaced ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_MEDIUM,
                       (spaced ? 16.0f : 24.0f) * s);
+    g_fGreeting = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_MEDIUM, 13.5f * s);
+    g_fMedia = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_MEDIUM, 12.0f * s);
     g_fLbl = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_MEDIUM, 11.0f * s);
     g_fVal = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 15.0f * s);
     g_fValInside = makeFmt(g_cfg.fontFamily, DWRITE_FONT_WEIGHT_SEMI_BOLD, 13.0f * s);
@@ -2371,8 +2662,12 @@ static void RenderDesktop(bool forceRedraw = false) {
     HWND hwnd = g_hwnd.load();
     if (!hwnd || !IsWindow(hwnd)) return;
 
+    SYSTEMTIME st{};
+    GetLocalTime(&st);
     auto specs = BuildActiveGauges(g_cfg, g_stats);
-    bool hasClock = g_cfg.enableTime || g_cfg.enableDate;
+    std::wstring greetingStr = FormatGreeting(st, g_cfg);
+    std::wstring mediaStr = g_cfg.enableMedia ? MediaPoller::GetLine() : std::wstring();
+    bool hasClock = g_cfg.enableTime || g_cfg.enableDate || !greetingStr.empty() || !mediaStr.empty();
     bool hasStats = !specs.empty() || g_cfg.enableNetwork;
     if (!g_cfg.enableOnDesktop || (!hasClock && !hasStats)) {
         ShowWindow(hwnd, SW_HIDE);
@@ -2387,14 +2682,13 @@ static void RenderDesktop(bool forceRedraw = false) {
     UINT dpi = GetDpiForWindow(hwnd);
     float dpiScale = (dpi > 0) ? (static_cast<float>(dpi) / 96.0f) : 1.0f;
 
-    SYSTEMTIME st{};
-    GetLocalTime(&st);
     auto ft = FormatCurrentTime(st, g_cfg);
     auto fd = FormatCurrentDate(st, g_cfg);
 
-    wchar_t keyBuf[512]{};
-    swprintf_s(keyBuf, L"%u|%d|%d|%d|%d|%d|%s|%s|%s|%s|%d|%d|%d|%d|%d|%d|%s",
+    wchar_t keyBuf[768]{};
+    swprintf_s(keyBuf, L"%u|%d|%d|%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|%d|%d|%d|%d|%d|%s",
                g_cfg.generation, dpi, g_workArea.left, g_workArea.top, areaW, areaH,
+               greetingStr.c_str(), mediaStr.c_str(),
                ft.main.c_str(), ft.ampm.c_str(), fd.primaryLine.c_str(),
                (fd.prefix + fd.highlight + fd.suffix).c_str(),
                static_cast<int>(std::lround(g_stats.cpu)),
@@ -2427,8 +2721,15 @@ static void RenderDesktop(bool forceRedraw = false) {
     const float pillPadX = 18.0f * s, pillPadY = 8.0f * s;
     const float iconGap = (iconLeft ? 10.0f : 12.0f) * s;
     float clockInnerW = 0.0f, clockInnerH = 0.0f, pillW = 0.0f, pillH = 0.0f;
-    D2D1_SIZE_F timeSz{}, ampmSz{}, daySz{}, preSz{}, hiSz{}, sufSz{};
+    D2D1_SIZE_F greetSz{}, mediaSz{}, timeSz{}, ampmSz{}, daySz{}, preSz{}, hiSz{}, sufSz{};
     IDWriteTextLayout* dayLayout = nullptr;
+    float mediaPillW = 0.0f, mediaPillH = 0.0f;
+
+    if (!greetingStr.empty()) {
+        if (auto* l = CreateMeasuredLayout(g_fGreeting, greetingStr, 0.0f, greetSz)) l->Release();
+        clockInnerW = std::max(clockInnerW, greetSz.width);
+        clockInnerH += greetSz.height + 8.0f * s;
+    }
 
     if (g_cfg.enableTime) {
         if (auto* l = CreateMeasuredLayout(g_fTime, ft.main, 0.0f, timeSz)) l->Release();
@@ -2442,7 +2743,8 @@ static void RenderDesktop(bool forceRedraw = false) {
     float dateLineW = 0.0f, dateLineH = 0.0f;
     if (g_cfg.enableDate) {
         if (!fd.primaryLine.empty()) {
-            float daySpacing = spaced ? (9.5f * s) : 0.0f;
+            float daySpacing = (g_cfg.weekdaySpacing >= 0.0) ? static_cast<float>(g_cfg.weekdaySpacing * s)
+                                                             : (spaced ? (9.5f * s) : 0.0f);
             dayLayout = CreateMeasuredLayout(g_fDay, fd.primaryLine, daySpacing, daySz);
             clockInnerW = std::max(clockInnerW, daySz.width);
             if (clockInnerH > 0.0f) clockInnerH += (spaced ? 10.0f : 2.0f) * s;
@@ -2455,6 +2757,13 @@ static void RenderDesktop(bool forceRedraw = false) {
         dateLineH = std::max({preSz.height, hiSz.height, sufSz.height});
         clockInnerW = std::max(clockInnerW, dateLineW);
         clockInnerH += (spaced ? 4.0f : -2.0f) * s + dateLineH;
+    }
+    if (!mediaStr.empty()) {
+        if (auto* l = CreateMeasuredLayout(g_fMedia, mediaStr, 0.0f, mediaSz)) l->Release();
+        mediaPillW = 12.0f * s * 2.0f + 16.0f * s + mediaSz.width;
+        mediaPillH = mediaSz.height + 10.0f * s;
+        clockInnerW = std::max(clockInnerW, mediaPillW);
+        clockInnerH += 12.0f * s + mediaPillH;
     }
     float clockW = clockInnerW + cardPadX * 2.0f;
     float clockH = clockInnerH + cardPadY * 2.0f;
@@ -2533,7 +2842,28 @@ static void RenderDesktop(bool forceRedraw = false) {
             if (!g_cfg.cardBackdrop) return;
             float cr = 18.0f * s;
             auto rr = D2D1::RoundedRect(D2D1::RectF(x, y, x + w, y + h), cr, cr);
+            if (g_cfg.cardBlur) {
+                auto shadowRR = D2D1::RoundedRect(D2D1::RectF(x, y + 4.0f * dpiScale, x + w, y + h + 4.0f * dpiScale), cr, cr);
+                g_dcTarget->FillRoundedRectangle(shadowRR, g_brShadow);
+            }
             g_dcTarget->FillRoundedRectangle(rr, g_brCardFill);
+            if (g_cfg.cardBlur) {
+                ID2D1GradientStopCollection* stops = nullptr;
+                D2D1_GRADIENT_STOP gs[2] = {
+                    {0.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.11f)},
+                    {0.55f, D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.0f)},
+                };
+                if (SUCCEEDED(g_dcTarget->CreateGradientStopCollection(gs, 2, &stops))) {
+                    ID2D1LinearGradientBrush* sheen = nullptr;
+                    if (SUCCEEDED(g_dcTarget->CreateLinearGradientBrush(
+                            D2D1::LinearGradientBrushProperties(D2D1::Point2F(x, y), D2D1::Point2F(x, y + h)),
+                            stops, &sheen))) {
+                        g_dcTarget->FillRoundedRectangle(rr, sheen);
+                        sheen->Release();
+                    }
+                    stops->Release();
+                }
+            }
             g_dcTarget->DrawRoundedRectangle(rr, g_brCardBorder, 1.0f * dpiScale);
         };
         auto alignLineX = [&](float bx, float bw, float lw, AnchorH h) {
@@ -2546,6 +2876,13 @@ static void RenderDesktop(bool forceRedraw = false) {
             drawCard(clockX, clockY, clockW, clockH);
             float ix = clockX + cardPadX;
             float curY = clockY + cardPadY;
+            if (!greetingStr.empty() && g_fGreeting) {
+                float gx = alignLineX(ix, clockInnerW, greetSz.width, textH);
+                DrawTextWithShadow(g_dcTarget, greetingStr, g_fGreeting,
+                                   D2D1::RectF(gx, curY, gx + greetSz.width + 16.0f, curY + greetSz.height + 4.0f),
+                                   g_brSoft, dpiScale);
+                curY += greetSz.height + 8.0f * s;
+            }
             if (g_cfg.enableTime) {
                 float px = alignLineX(ix, clockInnerW, pillW, textH);
                 float pr = pillH / 2.0f;
@@ -2597,6 +2934,24 @@ static void RenderDesktop(bool forceRedraw = false) {
                     }
                 }
             }
+            if (!mediaStr.empty() && g_fMedia) {
+                curY += 12.0f * s;
+                float mx = alignLineX(ix, clockInnerW, mediaPillW, textH);
+                float mr = mediaPillH / 2.0f;
+                auto mrr = D2D1::RoundedRect(D2D1::RectF(mx, curY, mx + mediaPillW, curY + mediaPillH), mr, mr);
+                g_dcTarget->FillRoundedRectangle(mrr, g_brIdleFill);
+                g_dcTarget->DrawRoundedRectangle(mrr, g_brTrack, 1.0f * dpiScale);
+                float nx = mx + 12.0f * s + 5.0f * s;
+                float ny = curY + mediaPillH / 2.0f;
+                g_dcTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(nx - 1.5f * s, ny + 3.0f * s), 2.5f * s, 2.0f * s), g_brAccent);
+                g_dcTarget->DrawLine(D2D1::Point2F(nx + 0.8f * s, ny + 2.8f * s), D2D1::Point2F(nx + 0.8f * s, ny - 4.8f * s), g_brAccent, 1.5f * s, g_roundStroke);
+                g_dcTarget->DrawLine(D2D1::Point2F(nx + 0.8f * s, ny - 4.8f * s), D2D1::Point2F(nx + 4.6f * s, ny - 3.4f * s), g_brAccent, 1.5f * s, g_roundStroke);
+                float mtx = mx + 12.0f * s + 16.0f * s;
+                float mty = curY + (mediaPillH - mediaSz.height) / 2.0f;
+                DrawTextWithShadow(g_dcTarget, mediaStr, g_fMedia,
+                                   D2D1::RectF(mtx, mty, mtx + mediaSz.width + 12.0f, mty + mediaSz.height + 4.0f),
+                                   g_brPrimary, dpiScale);
+            }
         }
 
         if (hasStats) {
@@ -2605,7 +2960,7 @@ static void RenderDesktop(bool forceRedraw = false) {
             float sy = statsY + cardPadY;
             float gxBase = sx + (statsInnerW - gridW) / 2.0f;
             const float r = 36.0f * s;
-            const float strokeW = std::max(3.5f, 5.0f * s);
+            const float strokeW = std::max(2.0f, static_cast<float>(g_cfg.ringThickness) * s);
 
             for (size_t i = 0; i < specs.size(); i++) {
                 auto const& sp = specs[i];
@@ -2866,8 +3221,12 @@ BOOL Wh_ModInit() {
     g_hSuspendResumeNotify = RegisterSuspendResumeNotification(
         reinterpret_cast<HANDLE>(&s_suspendParams), DEVICE_NOTIFY_CALLBACK);
 
+    MediaPoller::Start();
+
     BOOL ok = (g_hostMode == HostMode::LockScreen) ? LockBackend::Init() : DesktopBackend::Init();
     if (!ok) {
+        if (g_stopEvent) SetEvent(g_stopEvent);
+        MediaPoller::Stop();
         if (g_hDisplayNotify) { PowerSettingUnregisterNotification(g_hDisplayNotify); g_hDisplayNotify = nullptr; }
         if (g_hSuspendResumeNotify) { UnregisterSuspendResumeNotification(g_hSuspendResumeNotify); g_hSuspendResumeNotify = nullptr; }
         CloseHandle(g_stopEvent);
@@ -2881,6 +3240,8 @@ void Wh_ModUninit() {
     if (g_hDisplayNotify) { PowerSettingUnregisterNotification(g_hDisplayNotify); g_hDisplayNotify = nullptr; }
     if (g_hSuspendResumeNotify) { UnregisterSuspendResumeNotification(g_hSuspendResumeNotify); g_hSuspendResumeNotify = nullptr; }
     if (g_stopEvent) SetEvent(g_stopEvent);
+
+    MediaPoller::Stop();
 
     if (g_hostMode == HostMode::LockScreen) LockBackend::Uninit();
     else if (g_hostMode == HostMode::Desktop) DesktopBackend::Uninit();
