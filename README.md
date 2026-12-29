@@ -1,26 +1,26 @@
-# Chronos Stats
+# Ring Clock
 
 A lightweight **Windhawk** mod for Windows 11 that displays a clean **Clock & Date** widget, optional **Greeting**, **circular system ring gauges** (`CPU`, `RAM`, `GPU`, `Battery`, and `Disk`) with built-in vector icons and automatic **high-usage / low-battery highlight glow**, and a compact **live network speed readout** on **both** the **Lock Screen** and the **Desktop**.
 
 ## Preview
 
 ### Default Crimson & Ivory — All 5 Gauges, Greeting, Alert Glow & Network Speed
-![Chronos Stats All Features](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-all-gauges.jpg)
+![Ring Clock All Features](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-all-gauges.jpg)
 
 ### Cyber Cyan — Frosted Card Backdrop, Acrylic / Glass Sheen, Inside Ring % & Single Row
-![Chronos Stats Cyber Cyan Frosted Card](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-cyber-cyan-glass.jpg)
+![Ring Clock Cyber Cyan Frosted Card](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-cyber-cyan-glass.jpg)
 
 ### Monochrome White — Uppercase Spaced Typography & Minimal Gauges
-![Chronos Stats Monochrome Spaced](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-monochrome-spaced.jpg)
+![Ring Clock Monochrome Spaced](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-monochrome-spaced.jpg)
 
 ### Theme Presets, Date Formats & Alert States
-![Chronos Stats Theme Presets and Layouts](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-presets-showcase.jpg)
+![Ring Clock Theme Presets and Layouts](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-presets-showcase.jpg)
 
 ### Real Desktop Capture (`v1.0.0`)
-![Chronos Stats Desktop Capture](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
+![Ring Clock Desktop Capture](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
 
 ## Why a Separate Mod?
-Existing mods handle the Lock Screen and Desktop separately, with different styles and settings. **Chronos Stats** combines both screens into one lightweight mod with matching circular vector ring gauges (`CPU`, `RAM`, `GPU`, `Battery`, `Disk`), automatic high-usage and low-battery alert glow, live network speed, shared theme presets/hex colors/fonts/date formats, and independent 9-point placement per screen.
+Existing mods handle the Lock Screen and Desktop separately, with different styles and settings. **Ring Clock** combines both screens into one lightweight mod with matching circular vector ring gauges (`CPU`, `RAM`, `GPU`, `Battery`, `Disk`), automatic high-usage and low-battery alert glow, live network speed, shared theme presets/hex colors/fonts/date formats, and independent 9-point placement per screen.
 
 ## Features
 - **Both Screens:** Works on the Windows 11 Lock Screen (`LockApp.exe`) and Desktop (`explorer.exe`) with independent on/off toggles.
@@ -66,8 +66,8 @@ Existing mods handle the Lock Screen and Desktop separately, with different styl
 ## Installation
 1. Install [Windhawk](https://windhawk.net/).
 2. Click **Create a new mod**.
-3. Copy the contents of [`chronos-stats.wh.cpp`](chronos-stats.wh.cpp) into the editor.
-4. Click **Compile Mod**, exit editing mode, and enable **Chronos Stats**.
+3. Copy the contents of [`ring-clock.wh.cpp`](ring-clock.wh.cpp) into the editor.
+4. Click **Compile Mod**, exit editing mode, and enable **Ring Clock**.
 
 > **Tip:** Disable other lock-screen clock mods (such as `Lock Screen Clock Styler`) to avoid conflicts.
 
