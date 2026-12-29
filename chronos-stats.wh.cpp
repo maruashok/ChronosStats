@@ -14,30 +14,54 @@
 
 // ==WindhawkModReadme==
 /*
-# Chronos Stats (`v1.2.0`)
+# Chronos Stats
 
-Brings a clean **Clock & Date widget**, optional **Greeting**, **circular system ring gauges** (CPU, RAM, GPU, Battery, Disk) with built-in vector icons and automatic **high-usage / low-battery highlight glow**, and a compact **live network speed readout** to **both**:
+A lightweight **Windhawk** mod for Windows 11 that displays a clean **Clock & Date** widget, optional **Greeting**, **circular system ring gauges** (CPU, RAM, GPU, Battery, and Disk) with built-in vector icons and automatic **high-usage / low-battery highlight glow**, and a compact **live network speed readout** on **both**:
+
 - **Windows 11 Lock Screen** (`LockApp.exe` — UWP XAML overlay driven by native `DispatcherTimer`; never touches `LogonUI.exe` / `winlogon.exe`)
 - **Windows 11 Desktop / Home Screen** (`explorer.exe` — click-through Direct2D overlay running on `Progman`'s thread)
 
 ## Preview
-![Chronos Stats Preview](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
 
-## What's New in `v1.2.0`
-- **Time-of-Day Greeting / Custom Text:** Automatic `Good Morning / Afternoon / Evening / Night` (+ optional name) or custom text line above the time pill.
-- **True Acrylic Blur & Layered Glass Sheen:** Real `AcrylicBrush` (`HostBackdrop`) on Lock Screen cards and a crisp vertical sheen + hairline rim on Desktop cards (pixel-perfect rounded corners without rectangular blur bleed).
-- **Typography Controls:** Direct settings for weekday **font weight**, **letter spacing**, and **ring thickness**.
-- **Lock Screen `DispatcherTimer`:** Replaced the `WM_NULL` worker loop and 3-second visual-tree rescan with a native XAML `DispatcherTimer` running only on the Lock Screen UI thread.
+### Default Crimson & Ivory — All 5 Gauges, Greeting, Alert Glow & Network Speed
+![Chronos Stats All Features](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-all-gauges.jpg)
+
+### Cyber Cyan — Frosted Card Backdrop, Acrylic / Glass Sheen, Inside Ring % & Single Row
+![Chronos Stats Cyber Cyan Frosted Card](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-cyber-cyan-glass.jpg)
+
+### Monochrome White — Uppercase Spaced Typography & Minimal Gauges
+![Chronos Stats Monochrome Spaced](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-monochrome-spaced.jpg)
+
+### Theme Presets, Date Formats & Alert States
+![Chronos Stats Theme Presets and Layouts](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/v1-2-presets-showcase.jpg)
+
+### Real Desktop Capture (`v1.0.0`)
+![Chronos Stats Desktop Capture](https://raw.githubusercontent.com/maruashok/ChronosStats/main/screenshots/preview.jpg)
+
+## Why a Separate Mod?
+Existing mods handle the Lock Screen and Desktop separately, with different styles and settings. **Chronos Stats** combines both screens into one lightweight mod with matching circular vector ring gauges (CPU, RAM, GPU, Battery, Disk), automatic high-usage and low-battery alert glow, live network speed, shared theme presets/hex colors/fonts/date formats, and independent 9-point placement per screen.
+
+## Features
+- **Both Screens:** Independent toggles and **9-point anchor positions** (`top`/`middle`/`bottom` × `left`/`center`/`right`) for the Lock Screen and Desktop. Groups sharing the same anchor stack cleanly.
+- **Per-Module Toggles:** Show or hide **Time**, **Date**, **Greeting**, **CPU**, **RAM**, **GPU** (PDH 3D engine), **Battery** (charging bolt + auto-hidden on desktops without a battery), **Disk (`C:`)**, and **Network Speed** (`↓ / ↑`).
+- **Circular Ring Gauges & Alert Glow:** Crisp built-in vector icons with rounded arcs, configurable **ring thickness** (`2–12 px`), **Below Ring** or **Inside Ring (Compact)** percentage placement, **Auto / Single Row / 2-Column Grid** layout, high-usage highlight (`>75%` default), and low-battery alert (`≤20%` default when discharging).
+- **Greeting / Custom Text:** Automatic time-of-day greeting (`Good Morning / Afternoon / Evening / Night` + optional name) or custom text line above the time pill.
+- **5 Built-In Theme Presets + Custom Hex:** `Crimson & Ivory`, `Cyber Cyan`, `Monochrome White`, `Emerald`, `Amber Gold`, or `Custom` (`#RGB`, `#RRGGBB`, `#AARRGGBB`).
+- **Frosted Cards, Blur & Drop Shadow:** Optional translucent rounded cards with **real `AcrylicBrush` (`HostBackdrop`)** on the Lock Screen and a layered glass sheen + hairline rim on the Desktop, plus optional text drop shadow for bright wallpapers.
+- **Typography & Fonts:** Built-in Windows font picker + `Custom` font input, separate **Weekday Font Override**, **Weekday Font Weight**, **Weekday Letter Spacing** (`Auto` or `0–24 px`), **Clock & Date Line Alignment**, and **Clock Pill Icon Position** (`Left` / `Right` / `Auto`).
+- **Time & Date Formats:** 12/24-hour clock, live seconds, `:` or `.` time separator, locale-aware AM/PM marker, English-only ordinal suffix, and 8 date presets (`Default`, `Uppercase Spaced`, `Weekday + Month Day`, `Day Month, Year`, `DD/MM/YYYY`, `MM/DD/YYYY`, `ISO`, and `Custom`).
+- **Low Overhead:** Native Lock Screen `DispatcherTimer`, cached Direct2D brushes/text formats, tight bounding-box layered DIB, skipped unchanged frames, and automatic pause when the display is off, asleep, or (on Desktop) when a fullscreen app/game is active.
 
 ## Security & Compatibility
-- Exclusively targets `LockApp.exe` and `explorer.exe`. Never injects into `LogonUI.exe` or `winlogon.exe`.
-- Desktop overlay runs on `Progman`'s own thread (no cross-thread owner), uses a tight bounding-box DIB with cached Direct2D resources, survives `Win + D`, and stays strictly below normal app windows.
-- Restores hidden Windows Lock Screen elements via `ReadLocalValue`/`ClearValue`.
+- Exclusively targets `LockApp.exe` and `explorer.exe`. Never injects into `LogonUI.exe` or `winlogon.exe` (Secure Desktop).
+- Desktop overlay runs on `Progman`'s own thread (no cross-thread owner), is click-through, survives `Win + D`, and stays strictly below normal app windows.
+- Restores hidden Windows Lock Screen elements via `ReadLocalValue`/`ClearValue` so Windows' own bindings stay intact.
 
 ## Limitations & Tips
 - **Primary monitor only:** Desktop layout uses the primary monitor's work area (`SPI_GETWORKAREA`).
-- **Above desktop icons (click-through):** Desktop overlay sits directly above `Progman` so it survives `Win + D`; clicks always pass straight through.
+- **Above desktop icons (click-through):** Desktop overlay sits directly above `Progman` so it survives `Win + D`; clicks always pass straight through to desktop icons.
 - **GPU in Lock Screen AppContainer:** If `LockApp.exe` restricts PDH counters on a build, GPU gracefully displays `--`.
+- **Per-user fonts on Lock Screen:** `LockApp.exe` runs in an AppContainer and can only load fonts installed system-wide in `C:\Windows\Fonts`.
 - **Disable other lock-screen clock mods** (such as `Lock Screen Clock Styler`) to avoid conflicts.
 
 ## Credits & License
@@ -1224,7 +1248,6 @@ struct CircleGaugeUi {
 };
 
 std::atomic<HWND> g_coreWindow{nullptr};
-std::atomic<HHOOK> g_getMessageHook{nullptr};
 std::atomic<bool> g_settingsDirty{false};
 UINT g_runOnUiThreadMsg = 0;
 
@@ -1252,8 +1275,6 @@ GpuSampler g_gpuSampler;
 DiskSampler g_diskSampler;
 NetSampler g_netSampler;
 bool g_lastBatPresent = false;
-ULONGLONG g_lastUiTick = 0;
-ULONGLONG g_lastFullScan = 0;
 std::wstring g_lastTimeKey;
 std::wstring g_lastDateKey;
 
@@ -1982,6 +2003,10 @@ static void AttachToTree() {
 static void WINAPI RebuildOnUiThread(PVOID) {
     g_settingsDirty = false;
     g_uiCfg = GetSettingsSnapshot();
+    if (g_timer) {
+        int ms = g_uiCfg.showSeconds ? 500 : 1000;
+        g_timer.Interval(std::chrono::milliseconds(ms));
+    }
     RestoreTracked(g_hiddenClock);
     RestoreTracked(g_hiddenWidgets);
     RemoveOverlay();
@@ -2027,13 +2052,8 @@ static void OnUiTick() {
     if (!wnd || !IsWindow(wnd) || !IsWindowVisible(wnd)) return;
     try { auto w = wux::Window::Current(); if (!w || !w.Visible()) return; } catch (...) { return; }
 
-    g_lastUiTick = now;
     if (g_settingsDirty.exchange(false)) {
         try { RebuildOnUiThread(nullptr); } catch (...) { g_settingsDirty = true; }
-        if (g_timer) {
-            int ms = g_uiCfg.showSeconds ? 500 : 1000;
-            g_timer.Interval(std::chrono::milliseconds(ms));
-        }
         return;
     }
     if (!g_lockRootGrid || (g_uiCfg.enableOnLockScreen && !g_overlayRoot) || !IsOverlayAttached()) {
@@ -2556,7 +2576,6 @@ static void RenderDesktop(bool forceRedraw = false) {
         return;
     }
     if (!CreateD2DResources() || !EnsureStyleResources(dpiScale)) return;
-    g_lastRenderKey = keyBuf;
 
     const float s = static_cast<float>(g_cfg.scale) * dpiScale;
     const float marginX = static_cast<float>(g_cfg.marginX) * dpiScale;
@@ -2670,12 +2689,19 @@ static void RenderDesktop(bool forceRedraw = false) {
     }
     int winL = std::clamp(static_cast<int>(std::floor(bL)), 0, areaW);
     int winT = std::clamp(static_cast<int>(std::floor(bT)), 0, areaH);
-    int winR = std::clamp(static_cast<int>(std::ceil(bR)), winL + 1, areaW);
-    int winB = std::clamp(static_cast<int>(std::ceil(bB)), winT + 1, areaH);
+    int winR = std::clamp(static_cast<int>(std::ceil(bR)), 0, areaW);
+    int winB = std::clamp(static_cast<int>(std::ceil(bB)), 0, areaH);
+    if (winR <= winL || winB <= winT) {
+        SafeRelease(dayLayout);
+        ShowWindow(hwnd, SW_HIDE);
+        g_lastRenderKey = keyBuf;
+        return;
+    }
     int winW = winR - winL, winH = winB - winT;
 
     if (!EnsureSurface(winW, winH)) { SafeRelease(dayLayout); return; }
 
+    bool drawnOk = false;
     RECT bindRect{0, 0, winW, winH};
     if (SUCCEEDED(g_dcTarget->BindDC(g_memDC, &bindRect))) {
         g_dcTarget->BeginDraw();
@@ -2830,10 +2856,18 @@ static void RenderDesktop(bool forceRedraw = false) {
         }
 
         g_dcTarget->SetTransform(D2D1::Matrix3x2F::Identity());
-        g_dcTarget->EndDraw();
+        HRESULT endHr = g_dcTarget->EndDraw();
+        if (endHr == D2DERR_RECREATE_TARGET) {
+            SafeRelease(dayLayout);
+            DestroyD2DResources();
+            g_lastRenderKey.clear();
+            return;
+        }
+        drawnOk = SUCCEEDED(endHr);
     }
 
     SafeRelease(dayLayout);
+    if (!drawnOk) return;
 
     RECT targetRect{g_workArea.left + winL, g_workArea.top + winT,
                     g_workArea.left + winL + winW, g_workArea.top + winT + winH};
@@ -2843,6 +2877,7 @@ static void RenderDesktop(bool forceRedraw = false) {
     BLENDFUNCTION bf{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
     UpdateLayeredWindow(hwnd, nullptr, &dstPt, &dstSz, g_memDC, &srcPt, 0, &bf, ULW_ALPHA);
     EnsureZOrderAboveProgman(hwnd, targetRect);
+    g_lastRenderKey = keyBuf;
 }
 
 static void CleanupResourcesAndClass() {
