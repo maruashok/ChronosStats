@@ -1,0 +1,62 @@
+General:
+  enableOnLockScreen: true
+  enableOnDesktop: true
+  hideDefaultLockWidgets: true
+  pauseOnFullscreen: true
+Modules:
+  enableTime: true
+  enableDate: true
+  enableCPU: true
+  enableRAM: true
+  enableGPU: true
+  enableBattery: false
+  enableDisk: false
+  enableNetwork: true
+  enableGreeting: true
+LockScreenPosition:
+  clockPosition: middle-left
+  statsPosition: middle-right
+DesktopPosition:
+  clockPosition: middle-left
+  statsPosition: middle-right
+Layout:
+  statsLayout: auto
+  percentPosition: inside
+  clockTextAlign: auto
+  marginX: 54
+  marginY: 48
+  verticalOffset: 0
+  scalePercent: 100
+Appearance:
+  themePreset: crimson
+  cardBackdrop: false
+  cardOpacity: 55
+  cardBlur: true
+  textShadow: true
+Colors:
+  primaryColor: '#FFF2D4'
+  accentColor: '#E11923'
+  pillTextColor: '#180A02'
+  alertColor: '#FF9628'
+  alertThreshold: 75
+  lowBatteryThreshold: 20
+Fonts:
+  fontFamily: Bahnschrift
+  customFontFamily: Anurati
+  weekdayFontFamily: custom
+  customWeekdayFontFamily: Anurati
+Greeting:
+  mode: auto
+  userName: ''
+  customText: ''
+Typography:
+  weekdayWeight: auto
+  weekdaySpacing: -1
+  ringThickness: 5
+TimeAndDate:
+  use24Hour: false
+  timeSeparator: colon
+  pillIconPosition: left
+  showSeconds: true
+  dateFormat: uppercase_spaced
+  customDateFormat: ddd, dd MMM yyyy
